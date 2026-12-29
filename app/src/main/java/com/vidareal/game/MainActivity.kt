@@ -11,7 +11,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -31,6 +34,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SystemUpdate
@@ -49,21 +55,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.vidareal.game.data.VidaCatalog
 import com.vidareal.game.domain.VidaEngine
+import com.vidareal.game.model.Gender
 import com.vidareal.game.model.LifeState
 import com.vidareal.game.ui.VidaRealViewModel
 import com.vidareal.game.ui.screens.CarreiraScreen
@@ -73,15 +85,19 @@ import com.vidareal.game.ui.screens.PatrimonioScreen
 import com.vidareal.game.ui.screens.SocialScreen
 import com.vidareal.game.ui.screens.VidaScreen
 import com.vidareal.game.ui.screens.YearSummaryDialog
-import com.vidareal.game.ui.theme.CanvasLight
-import com.vidareal.game.ui.theme.CardBorder
-import com.vidareal.game.ui.theme.CardWhite
-import com.vidareal.game.ui.theme.CyanBright
-import com.vidareal.game.ui.theme.EmeraldMint
-import com.vidareal.game.ui.theme.GoldBright
+import com.vidareal.game.ui.theme.BorderSubtle
+import com.vidareal.game.ui.theme.CyanNeon
+import com.vidareal.game.ui.theme.EmeraldBright
+import com.vidareal.game.ui.theme.EmeraldNeon
+import com.vidareal.game.ui.theme.GoldNeon
 import com.vidareal.game.ui.theme.IndigoRoyal
-import com.vidareal.game.ui.theme.NavyDeep
-import com.vidareal.game.ui.theme.SlateMuted
+import com.vidareal.game.ui.theme.ObsidianBg
+import com.vidareal.game.ui.theme.SurfaceCardAlt
+import com.vidareal.game.ui.theme.SurfaceDock
+import com.vidareal.game.ui.theme.SurfaceElevated
+import com.vidareal.game.ui.theme.TextMuted
+import com.vidareal.game.ui.theme.TextPrimary
+import com.vidareal.game.ui.theme.TextSecondary
 import com.vidareal.game.ui.theme.VidaRealTheme
 import com.vidareal.game.util.CurrencyFormatter
 import com.vidareal.game.util.UpdateCheckResult
@@ -90,11 +106,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.parseColor("#0F172A")),
-            navigationBarStyle = SystemBarStyle.light(
-                android.graphics.Color.WHITE,
-                android.graphics.Color.WHITE
-            )
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.parseColor("#090D16")),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.parseColor("#0E1525"))
         )
         setContent {
             VidaRealTheme {
@@ -103,8 +116,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-private data class NavTab(val label: String, val icon: ImageVector)
 
 @Composable
 private fun VidaRealApp(vm: VidaRealViewModel = viewModel()) {
@@ -117,7 +128,9 @@ private fun VidaRealApp(vm: VidaRealViewModel = viewModel()) {
     val downloadProgress by vm.downloadProgress.collectAsState()
     val startupUpdate by vm.startupUpdatePrompt.collectAsState()
 
+    // 0 = Vida, 1 = Carreira, 2 = Patrimônio, 3 = Social
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showConfig by remember { mutableStateOf(false) }
 
     if (!state.hasSeenOnboarding) {
         OnboardingScreen(
@@ -127,25 +140,34 @@ private fun VidaRealApp(vm: VidaRealViewModel = viewModel()) {
             onStart = { name, gender, city -> vm.completeOnboarding(name, gender, city) }
         )
     } else {
-        val tabs = remember {
-            listOf(
-                NavTab("Vida", Icons.Rounded.AutoAwesome),
-                NavTab("Carreira", Icons.Rounded.Work),
-                NavTab("Patrimônio", Icons.Rounded.AccountBalance),
-                NavTab("Social", Icons.Rounded.Groups),
-                NavTab("Config", Icons.Rounded.Settings)
-            )
-        }
-
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(ObsidianBg)
+        ) {
             Scaffold(
-                containerColor = CanvasLight,
-                topBar = { VidaTopHud(state = state) },
+                containerColor = ObsidianBg,
+                topBar = {
+                    VidaGameTopHud(
+                        state = state,
+                        showConfig = showConfig,
+                        onToggleConfig = { showConfig = !showConfig }
+                    )
+                },
                 bottomBar = {
-                    VidaBottomNavBar(
-                        tabs = tabs,
-                        selectedIndex = selectedTab,
-                        onSelect = { selectedTab = it }
+                    VidaGameBottomDock(
+                        selectedTab = if (showConfig) -1 else selectedTab,
+                        age = state.age,
+                        isGameOver = state.isGameOver,
+                        onSelectTab = { idx ->
+                            showConfig = false
+                            selectedTab = idx
+                        },
+                        onAdvanceYear = {
+                            showConfig = false
+                            selectedTab = 0
+                            vm.advanceYear()
+                        }
                     )
                 }
             ) { innerPadding ->
@@ -154,33 +176,8 @@ private fun VidaRealApp(vm: VidaRealViewModel = viewModel()) {
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
-                    when (selectedTab) {
-                        0 -> VidaScreen(
-                            state = state,
-                            onChooseDilemma = vm::chooseDilemma,
-                            onAdvanceYear = vm::advanceYear,
-                            onRestartLife = vm::restartLife
-                        )
-                        1 -> CarreiraScreen(
-                            state = state,
-                            onApplyJob = vm::applyForJob,
-                            onWorkExtra = vm::workExtra,
-                            onRequestPromotion = vm::requestPromotion,
-                            onEnrollCourse = vm::enrollCourse
-                        )
-                        2 -> PatrimonioScreen(
-                            state = state,
-                            onInvest = vm::investMoney,
-                            onWithdraw = vm::withdrawInvestment,
-                            onBuyAsset = vm::buyAsset
-                        )
-                        3 -> SocialScreen(
-                            state = state,
-                            onInteractPerson = vm::interactWithPerson,
-                            onMeetNewPerson = vm::meetNewPerson,
-                            onSelfCare = vm::doSelfCare
-                        )
-                        4 -> ConfigScreen(
+                    if (showConfig) {
+                        ConfigScreen(
                             state = state,
                             updateStatus = updateStatus,
                             isCheckingUpdate = isCheckingUpdate,
@@ -196,11 +193,41 @@ private fun VidaRealApp(vm: VidaRealViewModel = viewModel()) {
                             onRestartLife = vm::restartLife,
                             onShowMessage = vm::showFeedback
                         )
+                    } else {
+                        when (selectedTab) {
+                            0 -> VidaScreen(
+                                state = state,
+                                onChooseDilemma = vm::chooseDilemma,
+                                onRestartLife = vm::restartLife,
+                                onQuickAction = { targetTab ->
+                                    selectedTab = targetTab
+                                }
+                            )
+                            1 -> CarreiraScreen(
+                                state = state,
+                                onApplyJob = vm::applyForJob,
+                                onWorkExtra = vm::workExtra,
+                                onRequestPromotion = vm::requestPromotion,
+                                onEnrollCourse = vm::enrollCourse
+                            )
+                            2 -> PatrimonioScreen(
+                                state = state,
+                                onInvest = vm::investMoney,
+                                onWithdraw = vm::withdrawInvestment,
+                                onBuyAsset = vm::buyAsset
+                            )
+                            3 -> SocialScreen(
+                                state = state,
+                                onInteractPerson = vm::interactWithPerson,
+                                onMeetNewPerson = vm::meetNewPerson,
+                                onSelfCare = vm::doSelfCare
+                            )
+                        }
                     }
                 }
             }
 
-            // Bottom floating feedback toast
+            // Bottom floating neon-glass feedback toast
             AnimatedVisibility(
                 visible = feedback != null,
                 enter = fadeIn() + slideInVertically { it / 2 },
@@ -208,19 +235,20 @@ private fun VidaRealApp(vm: VidaRealViewModel = viewModel()) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(bottom = 80.dp, start = 16.dp, end = 16.dp)
+                    .padding(bottom = 96.dp, start = 16.dp, end = 16.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = NavyDeep.copy(alpha = 0.94f),
-                    shadowElevation = 6.dp
+                    shape = RoundedCornerShape(16.dp),
+                    color = SurfaceCardAlt.copy(alpha = 0.96f),
+                    border = BorderStroke(1.dp, CyanNeon.copy(alpha = 0.45f)),
+                    shadowElevation = 10.dp
                 ) {
                     Text(
                         text = feedback.orEmpty(),
-                        color = Color.White,
+                        color = TextPrimary,
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp)
                     )
                 }
             }
@@ -243,155 +271,356 @@ private fun VidaRealApp(vm: VidaRealViewModel = viewModel()) {
 }
 
 @Composable
-private fun VidaTopHud(state: LifeState) {
+private fun VidaGameTopHud(
+    state: LifeState,
+    showConfig: Boolean,
+    onToggleConfig: () -> Unit
+) {
     val netWorth = VidaEngine.calculateNetWorth(state)
     val monthlyIncome = VidaEngine.monthlySalary(state) + VidaEngine.monthlyPassiveIncome(state)
-    val initials = state.playerName
-        .split(" ")
-        .filter { it.isNotBlank() }
-        .take(2)
-        .joinToString("") { it.first().uppercaseChar().toString() }
-        .ifBlank { "VR" }
+    val currentJob = VidaCatalog.jobById(state.currentJobId)
+    val avatarRes = if (state.gender == Gender.FEMALE) R.drawable.avatar_vida_female else R.drawable.avatar_vida_male
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Brush.horizontalGradient(listOf(NavyDeep, IndigoRoyal)))
-            .statusBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .background(ObsidianBg)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        // Subtle twilight city skyline backdrop behind HUD
+        Image(
+            painter = painterResource(R.drawable.banner_vida_city),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alpha = 0.22f,
+            modifier = Modifier.matchParentSize()
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            ObsidianBg.copy(alpha = 0.55f),
+                            ObsidianBg.copy(alpha = 0.96f)
+                        )
+                    )
+                )
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(CyanBright.copy(alpha = 0.22f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(initials, fontSize = 14.sp, fontWeight = FontWeight.Black, color = CyanBright)
+            // Row 1: Portrait Avatar + Name/Job + Energy Pill + Settings Button
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // Character Portrait with Glowing Ring & Age Badge
+                Box(modifier = Modifier.size(48.dp)) {
+                    Image(
+                        painter = painterResource(avatarRes),
+                        contentDescription = state.playerName,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(CircleShape)
+                            .border(
+                                width = 2.dp,
+                                brush = Brush.linearGradient(listOf(CyanNeon, EmeraldNeon)),
+                                shape = CircleShape
+                            )
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = GoldNeon,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .offset(x = 2.dp, y = 2.dp)
+                    ) {
+                        Text(
+                            text = "${state.age}",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Black,
+                            color = ObsidianBg,
+                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                        )
+                    }
                 }
-                Spacer(Modifier.width(10.dp))
-                Column {
+
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = state.playerName,
-                        fontSize = 15.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
+                        color = TextPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "${state.city} • ${state.year}",
-                        fontSize = 11.sp,
-                        color = Color.White.copy(alpha = 0.78f),
-                        maxLines = 1
+                        text = buildString {
+                            append(state.city.substringBefore(" -"))
+                            append(" • ")
+                            append(currentJob?.title ?: "Em busca de vaga")
+                        },
+                        fontSize = 11.5.sp,
+                        color = CyanNeon.copy(alpha = 0.88f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                }
+
+                // Energy Pill
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = SurfaceCardAlt.copy(alpha = 0.9f),
+                    border = BorderStroke(1.dp, EmeraldNeon.copy(alpha = 0.45f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Icon(
+                            Icons.Rounded.Bolt,
+                            contentDescription = "Energia",
+                            tint = EmeraldBright,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "${state.energy}%",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = EmeraldBright
+                        )
+                    }
+                }
+
+                // Settings toggle button
+                Surface(
+                    onClick = onToggleConfig,
+                    shape = CircleShape,
+                    color = if (showConfig) CyanNeon else SurfaceCardAlt.copy(alpha = 0.9f),
+                    border = BorderStroke(1.dp, if (showConfig) CyanNeon else BorderSubtle),
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (showConfig) Icons.Rounded.Close else Icons.Rounded.Settings,
+                            contentDescription = "Configurações",
+                            tint = if (showConfig) ObsidianBg else TextPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
 
+            // Row 2: Unified Glass Financial Strip (auto height, zero clipping!)
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = Color.White.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, CyanBright.copy(alpha = 0.4f))
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = SurfaceElevated.copy(alpha = 0.92f),
+                border = BorderStroke(1.dp, BorderSubtle)
             ) {
-                Text(
-                    text = "${state.age} anos",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = GoldBright,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FinanceStripMetric(
+                        label = "SALDO",
+                        value = CurrencyFormatter.formatCompactBrl(state.cash),
+                        accent = EmeraldBright,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(1.dp)
+                            .height(26.dp)
+                            .background(BorderSubtle)
+                    )
+                    FinanceStripMetric(
+                        label = "PATRIMÔNIO",
+                        value = CurrencyFormatter.formatCompactBrl(netWorth),
+                        accent = CyanNeon,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(1.dp)
+                            .height(26.dp)
+                            .background(BorderSubtle)
+                    )
+                    FinanceStripMetric(
+                        label = "RENDA/MÊS",
+                        value = CurrencyFormatter.formatCompactBrl(monthlyIncome),
+                        accent = GoldNeon,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            HudMetricChip("Saldo", CurrencyFormatter.formatCompactBrl(state.cash), EmeraldMint, Modifier.weight(1f))
-            HudMetricChip("Patrimônio", CurrencyFormatter.formatCompactBrl(netWorth), CyanBright, Modifier.weight(1f))
-            HudMetricChip("Renda/mês", CurrencyFormatter.formatCompactBrl(monthlyIncome), GoldBright, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
-private fun HudMetricChip(
+private fun FinanceStripMetric(
     label: String,
     value: String,
     accent: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.height(44.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = Color.White.copy(alpha = 0.10f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+    Column(
+        modifier = modifier.padding(horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.Center
+        Text(
+            text = label,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            color = TextSecondary,
+            letterSpacing = 0.6.sp,
+            maxLines = 1
+        )
+        Text(
+            text = value,
+            fontSize = 13.5.sp,
+            fontWeight = FontWeight.Black,
+            color = accent,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun VidaGameBottomDock(
+    selectedTab: Int,
+    age: Int,
+    isGameOver: Boolean,
+    onSelectTab: (Int) -> Unit,
+    onAdvanceYear: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.Transparent)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter),
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            color = SurfaceDock,
+            border = BorderStroke(1.dp, BorderSubtle),
+            shadowElevation = 16.dp
         ) {
-            Text(label, fontSize = 9.5.sp, color = Color.White.copy(alpha = 0.72f), maxLines = 1)
-            Text(value, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = accent, maxLines = 1)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 6.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceAround
+            ) {
+                DockTabItem("Vida", Icons.Rounded.AutoAwesome, selectedTab == 0, Modifier.weight(1f)) {
+                    onSelectTab(0)
+                }
+                DockTabItem("Carreira", Icons.Rounded.Work, selectedTab == 1, Modifier.weight(1f)) {
+                    onSelectTab(1)
+                }
+
+                // Center Glowing +1 ANO Game Action Orb
+                Column(
+                    modifier = Modifier
+                        .weight(1.15f)
+                        .clickable(enabled = !isGameOver) { onAdvanceYear() },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .shadow(10.dp, CircleShape, ambientColor = EmeraldNeon, spotColor = CyanNeon)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.linearGradient(
+                                    if (isGameOver) listOf(TextMuted, TextMuted)
+                                    else listOf(EmeraldNeon, CyanNeon)
+                                )
+                            )
+                            .border(2.dp, TextPrimary.copy(alpha = 0.28f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                imageVector = Icons.Rounded.FastForward,
+                                contentDescription = "Avançar 1 Ano",
+                                tint = ObsidianBg,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = "+1 ANO",
+                                fontSize = 8.5.sp,
+                                fontWeight = FontWeight.Black,
+                                color = ObsidianBg
+                            )
+                        }
+                    }
+                    Text(
+                        text = "${age + 1} anos",
+                        fontSize = 9.5.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = EmeraldBright
+                    )
+                }
+
+                DockTabItem("Patrimônio", Icons.Rounded.AccountBalance, selectedTab == 2, Modifier.weight(1f)) {
+                    onSelectTab(2)
+                }
+                DockTabItem("Social", Icons.Rounded.Groups, selectedTab == 3, Modifier.weight(1f)) {
+                    onSelectTab(3)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun VidaBottomNavBar(
-    tabs: List<NavTab>,
-    selectedIndex: Int,
-    onSelect: (Int) -> Unit
+private fun DockTabItem(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
-        color = CardWhite,
-        shadowElevation = 10.dp,
-        border = BorderStroke(1.dp, CardBorder)
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 6.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            tabs.forEachIndexed { idx, tab ->
-                val selected = idx == selectedIndex
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { onSelect(idx) }
-                        .padding(vertical = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Icon(
-                        imageVector = tab.icon,
-                        contentDescription = tab.label,
-                        tint = if (selected) NavyDeep else SlateMuted,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Text(
-                        text = tab.label,
-                        fontSize = 10.sp,
-                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                        color = if (selected) NavyDeep else SlateMuted,
-                        maxLines = 1
-                    )
-                }
-            }
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (selected) CyanNeon else TextMuted,
+            modifier = Modifier.size(22.dp)
+        )
+        Text(
+            text = label,
+            fontSize = 10.sp,
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+            color = if (selected) TextPrimary else TextMuted,
+            maxLines = 1
+        )
     }
 }
 
@@ -405,54 +634,64 @@ private fun AutoUpdateModalDialog(
 ) {
     Dialog(onDismissRequest = { if (!isDownloading) onDismiss() }) {
         Card(
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = CardWhite)
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = SurfaceElevated),
+            border = BorderStroke(1.dp, CyanNeon.copy(alpha = 0.5f))
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.padding(22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.SystemUpdate,
-                    contentDescription = null,
-                    tint = IndigoRoyal,
-                    modifier = Modifier.size(40.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .background(CyanNeon.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.SystemUpdate,
+                        contentDescription = null,
+                        tint = CyanNeon,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
                 Text(
                     text = "Atualização Disponível!",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = NavyDeep
+                    color = TextPrimary
                 )
                 Text(
                     text = "A versão v${update.latestVersion} do VIDA REAL está pronta para instalar direto por aqui.",
                     fontSize = 13.sp,
-                    color = SlateMuted
+                    color = TextSecondary
                 )
                 if (isDownloading) {
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier.fillMaxWidth(),
-                        color = EmeraldMint
+                        color = EmeraldNeon,
+                        trackColor = SurfaceCardAlt
                     )
                     Text(
                         text = "Baixando... ${(progress * 100).toInt()}%",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = EmeraldMint
+                        color = EmeraldBright
                     )
                 } else {
                     Button(
                         onClick = onDownload,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldMint, contentColor = Color.White)
+                        modifier = Modifier.fillMaxWidth().height(46.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldNeon, contentColor = ObsidianBg)
                     ) {
-                        Text("ATUALIZAR AGORA", fontWeight = FontWeight.ExtraBold)
+                        Text("ATUALIZAR AGORA", fontWeight = FontWeight.Black)
                     }
                     TextButton(onClick = onDismiss) {
-                        Text("Mais tarde", color = SlateMuted)
+                        Text("Mais tarde", color = TextSecondary)
                     }
                 }
             }

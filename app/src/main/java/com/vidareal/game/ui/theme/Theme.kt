@@ -1,48 +1,53 @@
 package com.vidareal.game.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-val NavyDeep = Color(0xFF0F172A)
-val IndigoRoyal = Color(0xFF1E3A8A)
-val SlateDark = Color(0xFF1E293B)
-val SlateMuted = Color(0xFF64748B)
-val CanvasLight = Color(0xFFF1F5F9)
-val CardWhite = Color(0xFFFFFFFF)
-val CardBorder = Color(0xFFE2E8F0)
+// Core Midnight Obsidian Game Palette
+val ObsidianBg = Color(0xFF090D16)
+val SurfaceElevated = Color(0xFF111827)
+val SurfaceCardAlt = Color(0xFF182235)
+val SurfaceDock = Color(0xFF0E1525)
+val BorderSubtle = Color(0xFF23304A)
 
-val CyanElectric = Color(0xFF0EA5E9)
-val CyanBright = Color(0xFF38BDF8)
-val EmeraldMint = Color(0xFF10B981)
-val EmeraldSoft = Color(0xFFD1FAE5)
-val GoldWarm = Color(0xFFEAB308)
-val GoldBright = Color(0xFFFACC15)
+val TextPrimary = Color(0xFFF8FAFC)
+val TextSecondary = Color(0xFF94A3B8)
+val TextMuted = Color(0xFF64748B)
+
+// Vibrant Game Accents
+val IndigoRoyal = Color(0xFF2563EB)
+val IndigoDeep = Color(0xFF1E3A8A)
+val CyanNeon = Color(0xFF38BDF8)
+val EmeraldNeon = Color(0xFF10B981)
+val EmeraldBright = Color(0xFF34D399)
+val GoldNeon = Color(0xFFFACC15)
+val AmberNeon = Color(0xFFF59E0B)
+val RoseNeon = Color(0xFFFB7185)
 val CoralRed = Color(0xFFEF4444)
-val CoralSoft = Color(0xFFFEE2E2)
-val VioletAccent = Color(0xFF8B5CF6)
-val AmberWarm = Color(0xFFF59E0B)
+val VioletNeon = Color(0xFFA78BFA)
 
-private val VidaLightColorScheme = lightColorScheme(
-    primary = IndigoRoyal,
-    onPrimary = Color.White,
-    secondary = EmeraldMint,
-    onSecondary = Color.White,
-    tertiary = CyanElectric,
-    background = CanvasLight,
-    onBackground = NavyDeep,
-    surface = CardWhite,
-    onSurface = NavyDeep,
-    surfaceVariant = Color(0xFFE2E8F0),
-    onSurfaceVariant = SlateMuted,
+private val VidaObsidianColorScheme = darkColorScheme(
+    primary = CyanNeon,
+    onPrimary = ObsidianBg,
+    secondary = EmeraldNeon,
+    onSecondary = ObsidianBg,
+    tertiary = GoldNeon,
+    background = ObsidianBg,
+    onBackground = TextPrimary,
+    surface = SurfaceElevated,
+    onSurface = TextPrimary,
+    surfaceVariant = SurfaceCardAlt,
+    onSurfaceVariant = TextSecondary,
+    outline = BorderSubtle,
     error = CoralRed
 )
 
 @Composable
 fun VidaRealTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = VidaLightColorScheme,
+        colorScheme = VidaObsidianColorScheme,
         content = content
     )
 }

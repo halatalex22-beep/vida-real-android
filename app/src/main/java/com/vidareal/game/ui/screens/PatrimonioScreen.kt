@@ -38,16 +38,19 @@ import com.vidareal.game.domain.VidaEngine
 import com.vidareal.game.model.InvestmentAsset
 import com.vidareal.game.model.LifeState
 import com.vidareal.game.model.LifestyleAsset
-import com.vidareal.game.ui.theme.CanvasLight
-import com.vidareal.game.ui.theme.CardBorder
-import com.vidareal.game.ui.theme.CardWhite
-import com.vidareal.game.ui.theme.CyanBright
-import com.vidareal.game.ui.theme.EmeraldMint
-import com.vidareal.game.ui.theme.EmeraldSoft
+import com.vidareal.game.ui.theme.BorderSubtle
+import com.vidareal.game.ui.theme.CyanNeon
+import com.vidareal.game.ui.theme.EmeraldBright
+import com.vidareal.game.ui.theme.EmeraldNeon
+import com.vidareal.game.ui.theme.GoldNeon
+import com.vidareal.game.ui.theme.IndigoDeep
 import com.vidareal.game.ui.theme.IndigoRoyal
-import com.vidareal.game.ui.theme.NavyDeep
-import com.vidareal.game.ui.theme.SlateDark
-import com.vidareal.game.ui.theme.SlateMuted
+import com.vidareal.game.ui.theme.ObsidianBg
+import com.vidareal.game.ui.theme.SurfaceCardAlt
+import com.vidareal.game.ui.theme.SurfaceElevated
+import com.vidareal.game.ui.theme.TextMuted
+import com.vidareal.game.ui.theme.TextPrimary
+import com.vidareal.game.ui.theme.TextSecondary
 import com.vidareal.game.util.CurrencyFormatter
 
 @Composable
@@ -65,7 +68,7 @@ fun PatrimonioScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(CanvasLight)
+            .background(ObsidianBg)
     ) {
         Row(
             modifier = Modifier
@@ -85,39 +88,40 @@ fun PatrimonioScreen(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = NavyDeep)
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = SurfaceElevated),
+                    border = BorderStroke(1.dp, EmeraldNeon.copy(alpha = 0.45f))
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Brush.horizontalGradient(listOf(NavyDeep, IndigoRoyal)))
-                            .padding(16.dp),
+                            .background(Brush.linearGradient(listOf(Color(0xFF063B34), IndigoDeep)))
+                            .padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text("RESUMO PATRIMONIAL", fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = CyanBright)
+                        Text("PATRIMÔNIO LÍQUIDO", fontSize = 10.5.sp, fontWeight = FontWeight.Black, color = CyanNeon, letterSpacing = 0.8.sp)
                         Text(
                             text = CurrencyFormatter.formatFullBrl(VidaEngine.calculateNetWorth(state)),
-                            fontSize = 22.sp,
+                            fontSize = 24.sp,
                             fontWeight = FontWeight.Black,
-                            color = Color.White
+                            color = TextPrimary
                         )
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
                                 text = "Investido: ${CurrencyFormatter.formatCompactBrl(totalInvested)}",
                                 fontSize = 11.5.sp,
-                                color = Color.White.copy(alpha = 0.85f)
+                                color = TextSecondary
                             )
                             Text(
                                 text = "Bens: ${CurrencyFormatter.formatCompactBrl(totalAssets)}",
                                 fontSize = 11.5.sp,
-                                color = Color.White.copy(alpha = 0.85f)
+                                color = TextSecondary
                             )
                             Text(
-                                text = "Passiva: ${CurrencyFormatter.formatCompactBrl(passiveMonth)}/m",
+                                text = "+${CurrencyFormatter.formatCompactBrl(passiveMonth)}/mês",
                                 fontSize = 11.5.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = EmeraldMint
+                                fontWeight = FontWeight.ExtraBold,
+                                color = EmeraldBright
                             )
                         }
                     }
@@ -155,11 +159,11 @@ private fun InvestmentCard(
     onInvest: (Long) -> Unit,
     onWithdrawAll: () -> Unit
 ) {
-    Card(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
-        border = BorderStroke(1.dp, CardBorder)
+        shape = RoundedCornerShape(18.dp),
+        color = SurfaceElevated,
+        border = BorderStroke(1.dp, BorderSubtle)
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
@@ -168,20 +172,20 @@ private fun InvestmentCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(asset.name, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, color = NavyDeep)
-                    Text("${asset.ticker} • ${asset.riskLabel}", fontSize = 11.5.sp, color = SlateMuted)
+                    Text(asset.name, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+                    Text("${asset.ticker} • ${asset.riskLabel}", fontSize = 11.5.sp, color = CyanNeon)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("Aplicado", fontSize = 10.sp, color = SlateMuted)
+                    Text("Aplicado", fontSize = 10.sp, color = TextSecondary)
                     Text(
                         text = CurrencyFormatter.formatFullBrl(investedAmount),
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (investedAmount > 0) EmeraldMint else SlateDark
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Black,
+                        color = if (investedAmount > 0) EmeraldBright else TextSecondary
                     )
                 }
             }
-            Text(asset.description, fontSize = 12.sp, color = SlateDark)
+            Text(asset.description, fontSize = 12.sp, color = TextSecondary)
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 QuickInvestButton("+R$ 500", Modifier.weight(1f)) { onInvest(500L) }
@@ -190,12 +194,12 @@ private fun InvestmentCard(
                 if (investedAmount > 0L) {
                     OutlinedButton(
                         onClick = onWithdrawAll,
-                        modifier = Modifier.weight(1f).height(36.dp),
+                        modifier = Modifier.weight(1f).height(38.dp),
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = PaddingValues(horizontal = 4.dp),
-                        border = BorderStroke(1.dp, CardBorder)
+                        border = BorderStroke(1.dp, BorderSubtle)
                     ) {
-                        Text("Resgatar", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SlateDark)
+                        Text("Resgatar", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                     }
                 }
             }
@@ -207,12 +211,12 @@ private fun InvestmentCard(
 private fun QuickInvestButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(36.dp),
+        modifier = modifier.height(38.dp),
         shape = RoundedCornerShape(10.dp),
         colors = ButtonDefaults.buttonColors(containerColor = IndigoRoyal, contentColor = Color.White),
         contentPadding = PaddingValues(horizontal = 4.dp)
     ) {
-        Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(label, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
     }
 }
 
@@ -223,29 +227,33 @@ private fun LifestyleAssetCard(
     canAfford: Boolean,
     onBuy: () -> Unit
 ) {
-    Card(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
-        border = BorderStroke(1.dp, if (owned) EmeraldMint else CardBorder)
+        shape = RoundedCornerShape(18.dp),
+        color = SurfaceElevated,
+        border = BorderStroke(1.dp, if (owned) EmeraldNeon else BorderSubtle)
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(asset.name, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, color = NavyDeep)
-                    Text(asset.category.label, fontSize = 11.5.sp, color = SlateMuted)
+                    Text(asset.name, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+                    Text(asset.category.label, fontSize = 11.5.sp, color = TextSecondary)
                 }
                 if (owned) {
-                    Surface(shape = RoundedCornerShape(99.dp), color = EmeraldSoft) {
+                    Surface(
+                        shape = RoundedCornerShape(99.dp),
+                        color = EmeraldNeon.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, EmeraldNeon)
+                    ) {
                         Text(
                             text = "ADQUIRIDO",
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = EmeraldMint,
+                            fontWeight = FontWeight.Black,
+                            color = EmeraldBright,
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                         )
                     }
@@ -253,12 +261,12 @@ private fun LifestyleAssetCard(
                     Text(
                         text = CurrencyFormatter.formatFullBrl(asset.price),
                         fontSize = 13.5.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = IndigoRoyal
+                        fontWeight = FontWeight.Black,
+                        color = GoldNeon
                     )
                 }
             }
-            Text(asset.description, fontSize = 12.sp, color = SlateDark)
+            Text(asset.description, fontSize = 12.sp, color = TextSecondary)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -270,20 +278,20 @@ private fun LifestyleAssetCard(
                 Text(
                     text = "${rentText}+${asset.happinessBonus} Fel • +${asset.charismaBonus} Car",
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = EmeraldMint
+                    fontWeight = FontWeight.Bold,
+                    color = CyanNeon
                 )
                 if (!owned) {
                     Button(
                         onClick = onBuy,
-                        shape = RoundedCornerShape(11.dp),
+                        shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (canAfford) EmeraldMint else SlateMuted.copy(alpha = 0.4f),
-                            contentColor = Color.White
+                            containerColor = if (canAfford) EmeraldNeon else SurfaceCardAlt,
+                            contentColor = if (canAfford) ObsidianBg else TextMuted
                         ),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                     ) {
-                        Text("Comprar", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Comprar", fontSize = 12.sp, fontWeight = FontWeight.Black)
                     }
                 }
             }

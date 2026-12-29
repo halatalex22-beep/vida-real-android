@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,16 +38,19 @@ import com.vidareal.game.domain.VidaEngine
 import com.vidareal.game.model.CareerJob
 import com.vidareal.game.model.EducationCourse
 import com.vidareal.game.model.LifeState
-import com.vidareal.game.ui.theme.CanvasLight
-import com.vidareal.game.ui.theme.CardBorder
-import com.vidareal.game.ui.theme.CardWhite
-import com.vidareal.game.ui.theme.CyanBright
-import com.vidareal.game.ui.theme.EmeraldMint
-import com.vidareal.game.ui.theme.EmeraldSoft
+import com.vidareal.game.ui.theme.BorderSubtle
+import com.vidareal.game.ui.theme.CyanNeon
+import com.vidareal.game.ui.theme.EmeraldBright
+import com.vidareal.game.ui.theme.EmeraldNeon
+import com.vidareal.game.ui.theme.GoldNeon
+import com.vidareal.game.ui.theme.IndigoDeep
 import com.vidareal.game.ui.theme.IndigoRoyal
-import com.vidareal.game.ui.theme.NavyDeep
-import com.vidareal.game.ui.theme.SlateDark
-import com.vidareal.game.ui.theme.SlateMuted
+import com.vidareal.game.ui.theme.ObsidianBg
+import com.vidareal.game.ui.theme.SurfaceCardAlt
+import com.vidareal.game.ui.theme.SurfaceElevated
+import com.vidareal.game.ui.theme.TextMuted
+import com.vidareal.game.ui.theme.TextPrimary
+import com.vidareal.game.ui.theme.TextSecondary
 import com.vidareal.game.util.CurrencyFormatter
 
 @Composable
@@ -65,9 +67,8 @@ fun CarreiraScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(CanvasLight)
+            .background(ObsidianBg)
     ) {
-        // Sub-tab switcher
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -94,10 +95,10 @@ fun CarreiraScreen(
                 }
                 item {
                     Text(
-                        text = "Vagas Disponíveis no Mercado",
-                        fontSize = 14.sp,
+                        text = "Mercado de Trabalho",
+                        fontSize = 14.5.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = NavyDeep,
+                        color = TextPrimary,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                 }
@@ -112,10 +113,10 @@ fun CarreiraScreen(
             } else {
                 item {
                     Text(
-                        text = "Cursos e Faculdades Brasileiras",
-                        fontSize = 14.sp,
+                        text = "Cursos e Universidades",
+                        fontSize = 14.5.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = NavyDeep
+                        color = TextPrimary
                     )
                 }
                 items(VidaCatalog.courses, key = { it.id }) { course ->
@@ -141,10 +142,10 @@ internal fun SubTabPill(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.height(38.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) NavyDeep else CardWhite,
-        border = BorderStroke(1.dp, if (selected) NavyDeep else CardBorder)
+        modifier = modifier.height(40.dp),
+        shape = RoundedCornerShape(13.dp),
+        color = if (selected) CyanNeon else SurfaceElevated,
+        border = BorderStroke(1.dp, if (selected) CyanNeon else BorderSubtle)
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),
@@ -154,8 +155,8 @@ internal fun SubTabPill(
             Text(
                 text = title,
                 fontSize = 12.5.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (selected) Color.White else SlateDark
+                fontWeight = FontWeight.ExtraBold,
+                color = if (selected) ObsidianBg else TextSecondary
             )
         }
     }
@@ -170,36 +171,38 @@ private fun CurrentJobHeroCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = NavyDeep)
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = SurfaceElevated),
+        border = BorderStroke(1.dp, CyanNeon.copy(alpha = 0.4f))
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.horizontalGradient(listOf(NavyDeep, IndigoRoyal)))
-                .padding(16.dp),
+                .background(Brush.linearGradient(listOf(IndigoDeep, SurfaceElevated)))
+                .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = if (job != null) "CARGO ATUAL • NÍVEL ${state.jobLevel}/6" else "SITUAÇÃO PROFISSIONAL",
                 fontSize = 10.5.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = CyanBright
+                fontWeight = FontWeight.Black,
+                color = CyanNeon,
+                letterSpacing = 0.8.sp
             )
             Text(
                 text = job?.title ?: "Sem emprego fixo",
-                fontSize = 19.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Black,
-                color = Color.White
+                color = TextPrimary
             )
             Text(
                 text = if (job != null) {
-                    "Salário atual: ${CurrencyFormatter.formatFullBrl(VidaEngine.monthlySalary(state))}/mês (+13º no fim do ano)"
+                    "Salário atual: ${CurrencyFormatter.formatFullBrl(VidaEngine.monthlySalary(state))}/mês (+13º salário)"
                 } else {
-                    "Escolha sua primeira vaga abaixo ou estude para desbloquear carreiras maiores."
+                    "Escolha sua primeira vaga abaixo ou estude para desbloquear carreiras de alto salário."
                 },
                 fontSize = 12.5.sp,
-                color = Color.White.copy(alpha = 0.85f)
+                color = TextSecondary
             )
             if (job != null) {
                 Row(
@@ -208,19 +211,19 @@ private fun CurrentJobHeroCard(
                 ) {
                     Button(
                         onClick = onWorkExtra,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldMint, contentColor = Color.White)
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(13.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldNeon, contentColor = ObsidianBg)
                     ) {
-                        Text("Hora Extra", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Hora Extra", fontSize = 12.5.sp, fontWeight = FontWeight.Black)
                     }
                     OutlinedButton(
                         onClick = onRequestPromotion,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, CyanBright)
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(13.dp),
+                        border = BorderStroke(1.2.dp, CyanNeon)
                     ) {
-                        Text("Pedir Promoção", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("Pedir Promoção", fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = CyanNeon)
                     }
                 }
             }
@@ -240,30 +243,30 @@ private fun JobCard(
     val meetsStats = state.intelligence >= job.minIntelligence && state.charisma >= job.minCharisma
     val eligible = hasEdu && meetsStats
 
-    Card(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
-        border = BorderStroke(1.dp, if (isCurrent) EmeraldMint else CardBorder)
+        shape = RoundedCornerShape(18.dp),
+        color = SurfaceElevated,
+        border = BorderStroke(1.dp, if (isCurrent) EmeraldNeon else BorderSubtle)
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(job.title, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, color = NavyDeep)
-                    Text(job.area, fontSize = 11.5.sp, color = SlateMuted)
+                    Text(job.title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+                    Text(job.area, fontSize = 11.5.sp, color = TextSecondary)
                 }
                 Text(
                     text = "${CurrencyFormatter.formatFullBrl(job.baseMonthlySalary)}/mês",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = EmeraldMint
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.Black,
+                    color = EmeraldBright
                 )
             }
-            Text(job.description, fontSize = 12.sp, color = SlateDark)
+            Text(job.description, fontSize = 12.sp, color = TextSecondary)
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -274,25 +277,25 @@ private fun JobCard(
                     Text(
                         text = "Int ${job.minIntelligence}+ • Car ${job.minCharisma}+",
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (meetsStats) EmeraldMint else SlateMuted
+                        fontWeight = FontWeight.Bold,
+                        color = if (meetsStats) EmeraldBright else TextMuted
                     )
                     if (reqCourse != null) {
                         Text(
                             text = "Exige: ${reqCourse.title}",
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (hasEdu) EmeraldMint else IndigoRoyal
+                            fontWeight = FontWeight.Bold,
+                            color = if (hasEdu) EmeraldBright else GoldNeon
                         )
                     }
                 }
                 Button(
                     onClick = onApply,
                     enabled = !isCurrent,
-                    shape = RoundedCornerShape(11.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (eligible) IndigoRoyal else SlateMuted.copy(alpha = 0.35f),
-                        contentColor = Color.White
+                        containerColor = if (eligible) IndigoRoyal else SurfaceCardAlt,
+                        contentColor = if (eligible) Color.White else TextMuted
                     ),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                 ) {
@@ -314,42 +317,46 @@ private fun CourseCard(
     canAfford: Boolean,
     onEnroll: () -> Unit
 ) {
-    Card(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardWhite),
-        border = BorderStroke(1.dp, if (completed) EmeraldMint else CardBorder)
+        shape = RoundedCornerShape(18.dp),
+        color = SurfaceElevated,
+        border = BorderStroke(1.dp, if (completed) EmeraldNeon else BorderSubtle)
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(course.title, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, color = NavyDeep)
-                    Text(course.institution, fontSize = 11.5.sp, color = SlateMuted)
+                    Text(course.title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+                    Text(course.institution, fontSize = 11.5.sp, color = TextSecondary)
                 }
                 if (completed) {
-                    Surface(shape = RoundedCornerShape(99.dp), color = EmeraldSoft) {
+                    Surface(
+                        shape = RoundedCornerShape(99.dp),
+                        color = EmeraldNeon.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, EmeraldNeon)
+                    ) {
                         Text(
                             text = "CONCLUÍDO",
                             fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = EmeraldMint,
+                            fontWeight = FontWeight.Black,
+                            color = EmeraldBright,
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                         )
                     }
                 } else {
                     Text(
                         text = CurrencyFormatter.formatFullBrl(course.cost),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = IndigoRoyal
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.Black,
+                        color = GoldNeon
                     )
                 }
             }
-            Text(course.description, fontSize = 12.sp, color = SlateDark)
+            Text(course.description, fontSize = 12.sp, color = TextSecondary)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -359,19 +366,19 @@ private fun CourseCard(
                     text = "+${course.intelligenceBoost} Inteligência • +${course.charismaBoost} Carisma",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = EmeraldMint
+                    color = CyanNeon
                 )
                 if (!completed) {
                     Button(
                         onClick = onEnroll,
-                        shape = RoundedCornerShape(11.dp),
+                        shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (canAfford) EmeraldMint else SlateMuted.copy(alpha = 0.4f),
-                            contentColor = Color.White
+                            containerColor = if (canAfford) EmeraldNeon else SurfaceCardAlt,
+                            contentColor = if (canAfford) ObsidianBg else TextMuted
                         ),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                     ) {
-                        Text("Matricular", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Matricular", fontSize = 12.sp, fontWeight = FontWeight.Black)
                     }
                 }
             }

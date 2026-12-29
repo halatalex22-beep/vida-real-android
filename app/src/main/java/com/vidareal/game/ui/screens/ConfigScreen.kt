@@ -15,11 +15,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,15 +38,18 @@ import androidx.compose.ui.unit.sp
 import com.vidareal.game.BuildConfig
 import com.vidareal.game.model.Gender
 import com.vidareal.game.model.LifeState
-import com.vidareal.game.ui.theme.CanvasLight
-import com.vidareal.game.ui.theme.CardBorder
-import com.vidareal.game.ui.theme.CardWhite
+import com.vidareal.game.ui.theme.BorderSubtle
 import com.vidareal.game.ui.theme.CoralRed
-import com.vidareal.game.ui.theme.EmeraldMint
+import com.vidareal.game.ui.theme.CyanNeon
+import com.vidareal.game.ui.theme.EmeraldBright
+import com.vidareal.game.ui.theme.EmeraldNeon
 import com.vidareal.game.ui.theme.IndigoRoyal
-import com.vidareal.game.ui.theme.NavyDeep
-import com.vidareal.game.ui.theme.SlateDark
-import com.vidareal.game.ui.theme.SlateMuted
+import com.vidareal.game.ui.theme.ObsidianBg
+import com.vidareal.game.ui.theme.RoseNeon
+import com.vidareal.game.ui.theme.SurfaceCardAlt
+import com.vidareal.game.ui.theme.SurfaceElevated
+import com.vidareal.game.ui.theme.TextPrimary
+import com.vidareal.game.ui.theme.TextSecondary
 import com.vidareal.game.util.CurrencyFormatter
 import com.vidareal.game.util.UpdateCheckResult
 
@@ -72,30 +75,39 @@ fun ConfigScreen(
     var genderInput by remember(state.gender) { mutableStateOf(state.gender) }
     var importInput by remember { mutableStateOf("") }
 
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = CyanNeon,
+        unfocusedBorderColor = BorderSubtle,
+        focusedTextColor = TextPrimary,
+        unfocusedTextColor = TextPrimary,
+        focusedLabelColor = CyanNeon,
+        unfocusedLabelColor = TextSecondary
+    )
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(CanvasLight),
+            .background(ObsidianBg),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Profile Card
         item {
-            Card(
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = CardWhite),
-                border = BorderStroke(1.dp, CardBorder)
+                color = SurfaceElevated,
+                border = BorderStroke(1.dp, BorderSubtle)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Perfil do Personagem", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = NavyDeep)
+                    Text("Perfil do Personagem", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
                     OutlinedTextField(
                         value = nameInput,
                         onValueChange = { nameInput = it },
                         label = { Text("Nome") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        colors = textFieldColors
                     )
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Gender.entries.forEach { g ->
@@ -105,12 +117,12 @@ fun ConfigScreen(
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(11.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = if (selected) IndigoRoyal else Color.Transparent,
-                                    contentColor = if (selected) Color.White else SlateDark
+                                    containerColor = if (selected) CyanNeon else Color.Transparent,
+                                    contentColor = if (selected) ObsidianBg else TextSecondary
                                 ),
-                                border = BorderStroke(1.dp, if (selected) IndigoRoyal else CardBorder)
+                                border = BorderStroke(1.dp, if (selected) CyanNeon else BorderSubtle)
                             ) {
-                                Text(g.label, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text(g.label, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                             }
                         }
                     }
@@ -120,35 +132,34 @@ fun ConfigScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = IndigoRoyal, contentColor = Color.White)
                     ) {
-                        Text("Salvar Perfil", fontWeight = FontWeight.Bold)
+                        Text("Salvar Perfil", fontWeight = FontWeight.ExtraBold)
                     }
                     Text(
-                        text = "Recorde de Patrimônio: ${CurrencyFormatter.formatFullBrl(state.bestNetWorth)} • Vidas concluídas: ${state.livesCompleted}",
+                        text = "Recorde: ${CurrencyFormatter.formatFullBrl(state.bestNetWorth)} • Vidas concluídas: ${state.livesCompleted}",
                         fontSize = 11.5.sp,
-                        color = SlateMuted
+                        color = TextSecondary
                     )
                 }
             }
         }
 
-        // Audio & Haptics Card
         item {
-            Card(
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = CardWhite),
-                border = BorderStroke(1.dp, CardBorder)
+                color = SurfaceElevated,
+                border = BorderStroke(1.dp, BorderSubtle)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Experiência", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = NavyDeep)
+                    Text("Experiência", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Efeitos Sonoros", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = SlateDark)
-                            Text("Sons de caixa, promoções e decisões", fontSize = 11.5.sp, color = SlateMuted)
+                            Text("Efeitos Sonoros", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text("Sons de caixa, promoções e decisões", fontSize = 11.5.sp, color = TextSecondary)
                         }
                         Switch(checked = state.soundEnabled, onCheckedChange = onToggleSound)
                     }
@@ -158,8 +169,8 @@ fun ConfigScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Vibração Tátil", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = SlateDark)
-                            Text("Feedback leve ao tomar decisões", fontSize = 11.5.sp, color = SlateMuted)
+                            Text("Vibração Tátil", fontSize = 13.5.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text("Feedback leve ao tomar decisões", fontSize = 11.5.sp, color = TextSecondary)
                         }
                         Switch(checked = state.hapticsEnabled, onCheckedChange = onToggleHaptics)
                     }
@@ -167,32 +178,32 @@ fun ConfigScreen(
             }
         }
 
-        // In-App Auto-Update Card
         item {
-            Card(
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = CardWhite),
-                border = BorderStroke(1.dp, CardBorder)
+                color = SurfaceElevated,
+                border = BorderStroke(1.dp, BorderSubtle)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Atualizações do App", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = NavyDeep)
+                    Text("Atualizações do App", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
                     Text(
                         text = "Versão instalada: v${BuildConfig.VERSION_NAME}",
                         fontSize = 12.5.sp,
-                        color = SlateMuted
+                        color = CyanNeon
                     )
                     if (isDownloadingUpdate) {
                         LinearProgressIndicator(
                             progress = { downloadProgress },
                             modifier = Modifier.fillMaxWidth(),
-                            color = EmeraldMint
+                            color = EmeraldNeon,
+                            trackColor = SurfaceCardAlt
                         )
                         Text(
                             text = "Baixando atualização... ${(downloadProgress * 100).toInt()}%",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = EmeraldMint
+                            color = EmeraldBright
                         )
                     } else {
                         when (val status = updateStatus) {
@@ -201,16 +212,16 @@ fun ConfigScreen(
                                     onClick = { onDownloadAndInstall(status.downloadUrl) },
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldMint, contentColor = Color.White)
+                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldNeon, contentColor = ObsidianBg)
                                 ) {
-                                    Text("Atualizar para v${status.latestVersion}", fontWeight = FontWeight.ExtraBold)
+                                    Text("Atualizar para v${status.latestVersion}", fontWeight = FontWeight.Black)
                                 }
                             }
                             is UpdateCheckResult.UpToDate -> {
-                                Text("Seu app está atualizado!", fontSize = 12.sp, color = EmeraldMint, fontWeight = FontWeight.Bold)
+                                Text("Seu app está atualizado!", fontSize = 12.sp, color = EmeraldBright, fontWeight = FontWeight.Bold)
                             }
                             is UpdateCheckResult.Error -> {
-                                Text(status.message, fontSize = 12.sp, color = CoralRed)
+                                Text(status.message, fontSize = 12.sp, color = RoseNeon)
                             }
                             null -> Unit
                         }
@@ -219,12 +230,12 @@ fun ConfigScreen(
                             enabled = !isCheckingUpdate,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, IndigoRoyal)
+                            border = BorderStroke(1.dp, CyanNeon)
                         ) {
                             Text(
                                 text = if (isCheckingUpdate) "Verificando..." else "Verificar Atualização Agora",
                                 fontWeight = FontWeight.Bold,
-                                color = IndigoRoyal
+                                color = CyanNeon
                             )
                         }
                     }
@@ -232,25 +243,24 @@ fun ConfigScreen(
             }
         }
 
-        // Backup Key Card
         item {
-            Card(
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = CardWhite),
-                border = BorderStroke(1.dp, CardBorder)
+                color = SurfaceElevated,
+                border = BorderStroke(1.dp, BorderSubtle)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Chave de Backup (Não perca seu progresso)", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = NavyDeep)
+                    Text("Chave de Backup", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
                     Button(
                         onClick = {
                             val key = onExportBackupKey()
                             clipboard.setText(AnnotatedString(key))
-                            onShowMessage("Chave VIDAREAL-KEY-1 copiada para a área de transferência!")
+                            onShowMessage("Chave VIDAREAL-KEY-1 copiada!")
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = NavyDeep, contentColor = Color.White)
+                        colors = ButtonDefaults.buttonColors(containerColor = SurfaceCardAlt, contentColor = TextPrimary)
                     ) {
                         Text("Copiar Chave de Backup", fontWeight = FontWeight.Bold)
                     }
@@ -260,7 +270,8 @@ fun ConfigScreen(
                         label = { Text("Colar chave VIDAREAL-KEY-1:...") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(12.dp),
+                        colors = textFieldColors
                     )
                     OutlinedButton(
                         onClick = {
@@ -270,15 +281,14 @@ fun ConfigScreen(
                         enabled = importInput.isNotBlank(),
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, EmeraldMint)
+                        border = BorderStroke(1.dp, EmeraldNeon)
                     ) {
-                        Text("Restaurar Progresso", fontWeight = FontWeight.Bold, color = EmeraldMint)
+                        Text("Restaurar Progresso", fontWeight = FontWeight.Bold, color = EmeraldBright)
                     }
                 }
             }
         }
 
-        // Restart Life Card
         item {
             OutlinedButton(
                 onClick = onRestartLife,
@@ -288,7 +298,7 @@ fun ConfigScreen(
                 shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(1.2.dp, CoralRed)
             ) {
-                Text("Recomeçar Nova Vida (18 anos)", fontWeight = FontWeight.ExtraBold, color = CoralRed)
+                Text("Recomeçar Nova Vida (18 anos)", fontWeight = FontWeight.ExtraBold, color = RoseNeon)
             }
         }
 
