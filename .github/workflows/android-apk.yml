@@ -1,0 +1,61 @@
+name: Android CI & Debug APK
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Copy APK with friendly name
+        run: cp app/build/outputs/apk/debug/app-debug.apk vida-real-debug.apk
+
+      - name: Upload Vida Real Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vida-real-debug-apk
+          path: vida-real-debug.apk
+          retention-days: 30
+
+      - name: Publish APK to GitHub Releases
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APP_VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 vida-real-debug.apk --clobber
+            gh release edit v1.0.0 \
+              --title "VIDA REAL Mobile v${APP_VERSION} (APK)" \
+              --notes "Versão mais recente: **v${APP_VERSION}**.\n\nBaixe \`vida-real-debug.apk\` abaixo ou atualize direto dentro do app."
+          else
+            gh release create v1.0.0 vida-real-debug.apk \
+              --title "VIDA REAL Mobile v${APP_VERSION} (APK)" \
+              --notes "Versão mais recente: **v${APP_VERSION}**.\n\nBaixe \`vida-real-debug.apk\` abaixo para instalar o jogo no Android."
+          fi
